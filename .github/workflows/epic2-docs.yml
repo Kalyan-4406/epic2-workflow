@@ -1,0 +1,37 @@
+name: EPIC-2 Docs
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["EPIC-1 Impact"]
+    types: [completed]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download impact report
+        uses: actions/download-artifact@v4
+        with:
+          name: impact-report
+          path: sprint1/input
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run EPIC-2
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          IMPACT_REPORT_PATH: sprint1/input/impact_report.json
+        run: python sprint1/src/run_epic2.py
